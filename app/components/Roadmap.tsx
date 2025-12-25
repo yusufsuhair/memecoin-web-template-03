@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef } from "react";
-import { Rocket, Megaphone, TrendingUp } from "lucide-react";
+import { Rocket, Megaphone, TrendingUp, Flame } from "lucide-react";
 
 const Roadmap = () => {
   const ref = useRef(null);
@@ -14,7 +14,7 @@ const Roadmap = () => {
       phase: "Phase 1",
       title: "Launch",
       icon: Rocket,
-      color: "#00ff88",
+      gradient: "from-orange-500 to-red-500",
       items: [
         "Token deployment on Solana/Ethereum",
         "Liquidity pool creation",
@@ -26,7 +26,7 @@ const Roadmap = () => {
       phase: "Phase 2",
       title: "Marketing",
       icon: Megaphone,
-      color: "#00d4ff",
+      gradient: "from-amber-500 to-orange-500",
       items: [
         "Influencer partnerships",
         "Social media campaigns",
@@ -38,7 +38,7 @@ const Roadmap = () => {
       phase: "Phase 3",
       title: "CEX Listings",
       icon: TrendingUp,
-      color: "#ff00ff",
+      gradient: "from-yellow-500 to-amber-500",
       items: [
         "Tier 1 exchange listings",
         "Increased liquidity",
@@ -49,8 +49,11 @@ const Roadmap = () => {
   ];
 
   return (
-    <section id="roadmap" className="py-24 px-4 sm:px-6 lg:px-8 bg-black">
-      <div className="max-w-7xl mx-auto">
+    <section id="roadmap" className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+      {/* Background Effects */}
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-orange-500/5 to-transparent" />
+      
+      <div className="max-w-7xl mx-auto relative z-10">
         <motion.div
           ref={ref}
           initial={{ opacity: 0, y: 50 }}
@@ -61,7 +64,7 @@ const Roadmap = () => {
             initial={{ opacity: 0, y: 30 }}
             animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
             transition={{ delay: 0.2, duration: 0.8 }}
-            className="text-4xl sm:text-5xl md:text-6xl font-display mb-16 text-center text-[#00ff88]"
+            className="text-4xl sm:text-5xl md:text-6xl font-display mb-16 text-center fire-gradient"
             style={{ fontFamily: "var(--font-bangers)" }}
           >
             Roadmap
@@ -69,7 +72,17 @@ const Roadmap = () => {
 
           <div className="relative">
             {/* Timeline Line (Desktop) */}
-            <div className="hidden md:block absolute left-1/2 transform -translate-x-1/2 h-full w-1 bg-gradient-to-b from-[#00ff88] via-[#00d4ff] to-[#ff00ff]" />
+            <div className="hidden md:block absolute left-1/2 transform -translate-x-1/2 h-full w-1">
+              <motion.div
+                initial={{ height: 0 }}
+                animate={isInView ? { height: "100%" } : { height: 0 }}
+                transition={{ duration: 1.5, delay: 0.5 }}
+                className="w-full bg-gradient-to-b from-orange-500 via-amber-500 to-yellow-500 rounded-full"
+                style={{
+                  boxShadow: "0 0 20px rgba(255, 107, 53, 0.5)",
+                }}
+              />
+            </div>
 
             <div className="space-y-12 md:space-y-24">
               {phases.map((phase, index) => {
@@ -79,61 +92,87 @@ const Roadmap = () => {
                 return (
                   <motion.div
                     key={phase.phase}
-                    initial={{ opacity: 0, x: isEven ? -50 : 50 }}
-                    animate={isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: isEven ? -50 : 50 }}
+                    initial={{ opacity: 0, y: 50 }}
+                    animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
                     transition={{ delay: 0.3 + index * 0.2, duration: 0.8 }}
                     className={`relative flex flex-col md:flex-row items-center gap-8 ${
                       isEven ? "md:flex-row" : "md:flex-row-reverse"
                     }`}
                   >
                     {/* Timeline Dot */}
-                    <div className="hidden md:block absolute left-1/2 transform -translate-x-1/2 w-6 h-6 rounded-full border-4 border-black bg-[#00ff88] z-10" 
-                      style={{ backgroundColor: phase.color }}
-                    />
-
-                    {/* Card */}
-                    <div
-                      className={`w-full md:w-5/12 bg-black/50 backdrop-blur-sm border rounded-xl p-6 md:p-8 ${
-                        isEven
-                          ? "md:mr-auto border-[#00ff88]/30"
-                          : "md:ml-auto border-[#00d4ff]/30"
-                      }`}
+                    <motion.div
+                      initial={{ scale: 0 }}
+                      animate={isInView ? { scale: 1 } : { scale: 0 }}
+                      transition={{ delay: 0.5 + index * 0.2, duration: 0.5, type: "spring" }}
+                      className="hidden md:block absolute left-1/2 transform -translate-x-1/2 w-8 h-8 rounded-full border-4 border-[#0f0a0a] z-10"
                       style={{
-                        borderColor: `${phase.color}30`,
+                        background: `linear-gradient(135deg, ${phase.gradient.replace('from-', '').replace(' to-', ', ')})`,
+                        boxShadow: `0 0 20px ${phase.gradient.includes('orange') ? 'rgba(255, 107, 53, 0.8)' : phase.gradient.includes('amber') ? 'rgba(251, 191, 36, 0.8)' : 'rgba(252, 211, 77, 0.8)'}`,
                       }}
                     >
-                      <div className="flex items-center gap-4 mb-4">
-                        <div
-                          className="w-12 h-12 rounded-full flex items-center justify-center"
-                          style={{ backgroundColor: `${phase.color}20` }}
-                        >
-                          <Icon className="w-6 h-6" style={{ color: phase.color }} />
-                        </div>
-                        <div>
-                          <p className="text-sm text-white/50">{phase.phase}</p>
-                          <h3
-                            className="text-2xl font-bold"
-                            style={{ color: phase.color }}
+                      <Flame className="w-4 h-4 text-white absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2" />
+                    </motion.div>
+
+                    {/* Card */}
+                    <motion.div
+                      whileHover={{ scale: 1.02, y: -5 }}
+                      className={`w-full md:w-5/12 glass rounded-2xl p-6 md:p-8 border-2 relative overflow-hidden ${
+                        isEven
+                          ? "md:mr-auto border-orange-500/30"
+                          : "md:ml-auto border-amber-500/30"
+                      }`}
+                      style={{
+                        borderColor: `${phase.gradient.includes('orange') ? 'rgba(255, 107, 53, 0.3)' : phase.gradient.includes('amber') ? 'rgba(251, 191, 36, 0.3)' : 'rgba(252, 211, 77, 0.3)'}`,
+                        boxShadow: `0 0 30px ${phase.gradient.includes('orange') ? 'rgba(255, 107, 53, 0.2)' : phase.gradient.includes('amber') ? 'rgba(251, 191, 36, 0.2)' : 'rgba(252, 211, 77, 0.2)'}`,
+                      }}
+                    >
+                      {/* Gradient Background */}
+                      <div className={`absolute inset-0 bg-gradient-to-br ${phase.gradient} opacity-0 hover:opacity-10 transition-opacity`} />
+                      
+                      <div className="relative z-10">
+                        <div className="flex items-center gap-4 mb-6">
+                          <motion.div
+                            whileHover={{ rotate: 360, scale: 1.1 }}
+                            transition={{ duration: 0.5 }}
+                            className={`w-14 h-14 rounded-xl bg-gradient-to-br ${phase.gradient} flex items-center justify-center shadow-lg`}
+                            style={{
+                              boxShadow: `0 0 20px ${phase.gradient.includes('orange') ? 'rgba(255, 107, 53, 0.5)' : phase.gradient.includes('amber') ? 'rgba(251, 191, 36, 0.5)' : 'rgba(252, 211, 77, 0.5)'}`,
+                            }}
                           >
-                            {phase.title}
-                          </h3>
+                            <Icon className="w-7 h-7 text-white" />
+                          </motion.div>
+                          <div>
+                            <p className="text-sm text-white/50 font-semibold uppercase tracking-wider">{phase.phase}</p>
+                            <h3
+                              className="text-2xl md:text-3xl font-bold fire-gradient"
+                            >
+                              {phase.title}
+                            </h3>
+                          </div>
                         </div>
+                        <ul className="space-y-3 mt-6">
+                          {phase.items.map((item, itemIndex) => (
+                            <motion.li
+                              key={itemIndex}
+                              initial={{ opacity: 0, x: -10 }}
+                              animate={isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: -10 }}
+                              transition={{ delay: 0.6 + index * 0.2 + itemIndex * 0.1 }}
+                              className="flex items-start gap-3 text-white/80"
+                            >
+                              <motion.span
+                                initial={{ scale: 0 }}
+                                animate={isInView ? { scale: 1 } : { scale: 0 }}
+                                transition={{ delay: 0.7 + index * 0.2 + itemIndex * 0.1 }}
+                                className="text-orange-400 mt-1.5 text-xl"
+                              >
+                                🔥
+                              </motion.span>
+                              <span className="flex-1">{item}</span>
+                            </motion.li>
+                          ))}
+                        </ul>
                       </div>
-                      <ul className="space-y-2 mt-6">
-                        {phase.items.map((item, itemIndex) => (
-                          <motion.li
-                            key={itemIndex}
-                            initial={{ opacity: 0, x: -10 }}
-                            animate={isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: -10 }}
-                            transition={{ delay: 0.5 + index * 0.2 + itemIndex * 0.1 }}
-                            className="flex items-start gap-2 text-white/80"
-                          >
-                            <span className="text-[#00ff88] mt-1">•</span>
-                            <span>{item}</span>
-                          </motion.li>
-                        ))}
-                      </ul>
-                    </div>
+                    </motion.div>
                   </motion.div>
                 );
               })}
@@ -146,4 +185,3 @@ const Roadmap = () => {
 };
 
 export default Roadmap;
-

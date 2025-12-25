@@ -9,7 +9,7 @@ import { Toaster } from "sonner";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-black text-white overflow-x-hidden">
+    <main className="min-h-screen bg-[#0f0a0a] text-white overflow-x-hidden relative">
       <Toaster position="top-center" theme="dark" />
       <Navbar />
       <Hero />
